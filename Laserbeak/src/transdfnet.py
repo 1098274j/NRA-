@@ -424,7 +424,7 @@ if __name__ == '__main__':
     import json
     from load_utils import transform_file_location
 
-    CONFIG_JSON = r'D:\论文工作\WFGAN\Data Augmentation\Laserbeak\configs\laserbeak.json'
+    CONFIG_JSON = r'/NRA/Laserbeak/configs/laserbeak.json'
     with open(transform_file_location(CONFIG_JSON), 'r') as fi:
         model_config = json.load(fi)
     net = DFNet(num_classes=100, input_channels=6, **model_config)

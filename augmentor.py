@@ -3,7 +3,7 @@ import pickle
 import numpy as np
 from tqdm import trange
 
-from Preparatory_work import OUTGOING_BURSTS_PATH
+from Generate_out_bursts import OUTGOING_BURSTS_PATH
 from load_utils import transform_file_location
 from augmentor_configs import *
 from trans_utils import *

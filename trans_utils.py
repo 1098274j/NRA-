@@ -60,7 +60,8 @@ def revert_bursts_into_raw_representation(burst_dicts):
 
 def filter_non_padding_seq(time_arr, dire_arr):
     time_seq, dire_seq = time_arr.tolist(), dire_arr.tolist()
-    for i in range(len(dire_seq) - 1, -1, -1):   # 逆序遍历，初始值为【序列长度-1】，最终值为0
+    # Reverse traversal, with an initial value of [sequence length -1] and a final value of 0
+    for i in range(len(dire_seq) - 1, -1, -1):
         if dire_seq[i] != 0:
             # if time_seq[i] == 0:
             #     # print(i)

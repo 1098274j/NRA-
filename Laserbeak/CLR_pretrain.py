@@ -15,13 +15,13 @@ from load_utils import *
 # Custom settings
 NB_CLASSES = 100  # number of outputs = number of classes
 INPUT_LEN = 5000  # Packet sequence length
-CONFIG_JSON = r'D:\论文工作\WFGAN\Data Augmentation\Laserbeak\configs\laserbeak.json'
+CONFIG_JSON = r'/NRA/Laserbeak/configs/laserbeak.json'
 LR = 2e-3
 BATCH_SIZE = 64
 NB_EPOCH = 100
 
-# DATASET_DIR = r'/mnt/d/论文工作/WFGAN/datasets/pretrain'
-DATASET_DIR = r'/mnt/d/论文工作/WFGAN/datasets/background'
+# DATASET_DIR = r'/NRA_datasets/pretrain'
+DATASET_DIR = r'/NRA_datasets/background'
 TRAIN_SAMPLE = 2500
 
 # AUG_METHOD = 'NetAugment'

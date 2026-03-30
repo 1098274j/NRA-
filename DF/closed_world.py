@@ -22,10 +22,10 @@ INPUT_SHAPE = (INPUT_LEN, 1)
 val_sample = 25
 test_sample = 50
 
-# DATASET_DIR = r'/mnt/d/论文工作/WFGAN/datasets/pretrain'
-# DATASET_DIR = r'/mnt/d/论文工作/WFGAN/datasets/homepage'
-# DATASET_DIR = r'/mnt/d/论文工作/WFGAN/datasets/subpages'
-DATASET_DIR = r'/mnt/d/论文工作/WFGAN/datasets/surakav/undef'
+# DATASET_DIR = r'/NRA_datasets/pretrain'
+# DATASET_DIR = r'/NRA_datasets/homepage'
+# DATASET_DIR = r'/NRA_datasets/subpages'
+DATASET_DIR = r'/NRA_datasets/surakav/undef'
 # ==============================================================================================
 # # Single experiment settings
 # train_sample = 5
@@ -42,8 +42,8 @@ train_samples = [1,10]
 # ==============================================================================================
 # Variable Randaugment class_num experiment settings
 # REPEAT_TIMES = 5
-# DATASET_DIR = [r'/mnt/d/论文工作/WFGAN/datasets/homepage',
-#                r'/mnt/d/论文工作/WFGAN/datasets/pretrain']
+# DATASET_DIR = [r'/NRA_datasets/homepage',
+#                r'/NRA_datasets/pretrain']
 # MODE = 'other_class_num'   # repeat multiple experiment settings
 # train_samples = [5]
 # class_nums = [10, 20, 50, 200]
@@ -182,12 +182,12 @@ def repeat_experiment(extra_info=None):
     timestamp = datetime.datetime.now().strftime('%y-%m-%d-%H-%M-%S')
     dataset_name = os.path.basename(DATASET_DIR) if type(DATASET_DIR) is str else MODE
     log_filename = f'{RESULTS_DIR}/no_aug-{dataset_name}-N{train_sample}-{timestamp}.log'
-    # 创建logger对象
+    # Create a logger object
     logger = logging.getLogger()
     logger.setLevel(logging.INFO)
     handler = logging.FileHandler(log_filename, 'a')
     handler.setLevel(logging.INFO)
-    formatter = logging.Formatter('[%(asctime)s] %(message)s', datefmt='%H:%M')  # 显示小时和分钟
+    formatter = logging.Formatter('[%(asctime)s] %(message)s', datefmt='%H:%M')
     handler.setFormatter(formatter)
     logger.addHandler(handler)
     if MODE == 'other_class_num':
@@ -221,12 +221,13 @@ if __name__ == '__main__':
             repeat_experiment()
         if MODE == 'multiple repeat':
             for sample in train_samples:
-                # 更新全局变量
+                # Update global variables
                 train_sample = sample
-                # 同时更新模型保存路径，确保不同组合的实验结果不会相互覆盖
+                # Simultaneously update the model save path to ensure that the experimental results of different
+                # combinations do not overwrite each other
                 MODEL_PATH = rf'./checkpoints/no_aug-{os.path.basename(DATASET_DIR)}-N{train_sample}-best.pth'
                 print(f"Running experiment with train_sample = {train_sample}")
-                # 执行训练和测试
+                # Execute training and testing
                 repeat_experiment()
         elif MODE == 'other_class_num':
             for sample in train_samples:

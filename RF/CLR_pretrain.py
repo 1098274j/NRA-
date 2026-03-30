@@ -16,8 +16,8 @@ BATCH_SIZE = 200  # Batch size
 LR = 5e-4  # Learning rate
 NB_EPOCH = 100   # Number of training epoch
 
-# DATASET_DIR = r'/mnt/d/论文工作/WFGAN/datasets/pretrain'
-DATASET_DIR = r'/mnt/d/论文工作/WFGAN/datasets/background'
+# DATASET_DIR = r'/NRA_datasets/pretrain'
+DATASET_DIR = r'/NRA_datasets/background'
 TRAIN_SAMPLE = 2500
 
 # AUG_METHOD = 'NetAugment'
@@ -101,8 +101,8 @@ class RF_NetCLR(object):
                     tepoch.set_description(f"Epoch {epoch_counter}")
 
                     self.model.train()
-                    # 将列表中的所有张量沿第 0 维度（batch）进行拼接。列表长度=B，如下所示：
-                    # 拼接后的前N个样本来自所有样本的同一批增强（即来自相同视图）
+                    # Concatenate all the tensors in the list along the 0th dimension (batch)
+                    # The first N samples after splicing come from the same batch of augmentations of all samples
                     data = torch.cat(data, dim=0)  # (B, C, H, W) -> (n_views*B, C, H, W)
                     data = data.float().cuda()
 

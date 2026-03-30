@@ -23,9 +23,9 @@ NB_EPOCH = 200   # Number of training epoch
 val_sample = 50
 test_sample = 100
 
-# DATASET_DIR = r'/mnt/d/论文工作/WFGAN/datasets/pretrain'
-DATASET_DIR = r'/mnt/d/论文工作/WFGAN/datasets/homepage'
-# DATASET_DIR = r'/mnt/d/论文工作/WFGAN/datasets/subpages'
+# DATASET_DIR = r'/NRA_datasets/pretrain'
+DATASET_DIR = r'/NRA_datasets/homepage'
+# DATASET_DIR = r'/NRA_datasets/subpages'
 # ==============================================================================================
 # Single experiment settings
 # MODE = 'single repeat'   # train: repeat train&val at DATASET_DIR for designated times
@@ -78,8 +78,8 @@ DATASET_DIR = r'/mnt/d/论文工作/WFGAN/datasets/homepage'
 # ==============================================================================================
 # Variable Randaugment class_num experiment settings
 # REPEAT_TIMES = 5
-# DATASET_DIR = [r'/mnt/d/论文工作/WFGAN/datasets/homepage',
-#                r'/mnt/d/论文工作/WFGAN/datasets/pretrain']
+# DATASET_DIR = [r'/NRA_datasets/homepage',
+#                r'/NRA_datasets/pretrain']
 # MODE = 'Randaugment_class_num'   # repeat multiple experiment settings
 # AUG_METHOD = 'Randaugment'
 # N_M = (1, 4)
@@ -241,25 +241,25 @@ def repeat_experiment(augmentor, extra_info=None):
     timestamp = datetime.datetime.now().strftime('%y-%m-%d-%H-%M-%S')
     dataset_name = os.path.basename(DATASET_DIR) if type(DATASET_DIR) is str else MODE
     log_filename = f'{RESULTS_DIR}/{AUG_METHOD}-{dataset_name}-N{train_sample}-{timestamp}.log'
-    # 创建logger对象
+    # Create a logger object
     logger = logging.getLogger()
     logger.setLevel(logging.INFO)
     handler = logging.FileHandler(log_filename, 'a')
     handler.setLevel(logging.INFO)
-    formatter = logging.Formatter('[%(asctime)s] %(message)s', datefmt='%H:%M')  # 显示小时和分钟
+    formatter = logging.Formatter('[%(asctime)s] %(message)s', datefmt='%H:%M')
     handler.setFormatter(formatter)
     logger.addHandler(handler)
-    # 获取 augmentor 对象的所有成员属性，并过滤掉较大或不必要记录的属性（例如 outgoing_burst_dicts）
+    # Retrieve all member attributes of the augmentor object, and filter out attributes that are too large or unnecessary to record (e.g., outgoing_burst_dicts)
     from augmentor_configs import para_mappings
     if MODE in ('train', 'test', 'single repeat', 'multiple repeat'):
         if type(AUG_METHOD) is list:
-            logger.info(f"AUG_METHOD: {AUG_METHOD}")  # 将修改后的参数写入日志
+            logger.info(f"AUG_METHOD: {AUG_METHOD}")  # Write the updated parameters to the log
         elif AUG_METHOD in para_mappings.keys():
             relevant_params = {}
             params = para_mappings[AUG_METHOD]
             for para in params:
                 relevant_params[para] = vars(augmentor)[para]
-            logger.info(f"{AUG_METHOD} relevant settings: {relevant_params}")  # 将修改后的参数写入日志
+            logger.info(f"{AUG_METHOD} relevant settings: {relevant_params}")  # Write the updated parameters to the log
     elif MODE == 'Randaugment':
         logger.info(f"Randaugment settings: N={Randaugment_N}, M={Randaugment_M}")
     elif MODE == 'Randaugment_cumul':
@@ -304,16 +304,17 @@ if __name__ == '__main__':
         if MODE == 'single repeat':
             repeat_experiment(augmentor)
         elif MODE == 'multiple repeat':
-            # 遍历所有参数组合
+            # Iterate over all parameter combinations
             for method in AUG_METHODS:
                 for sample in train_samples:
-                    # 更新全局变量
+                    # Update global variables
                     AUG_METHOD = method
                     train_sample = sample
-                    # 同时更新模型保存路径，确保不同组合的实验结果不会相互覆盖
+                    # Simultaneously update the model save path to ensure that the experimental results of different
+                # combinations do not overwrite each other
                     MODEL_PATH = rf'./checkpoints/{AUG_METHOD}-{os.path.basename(DATASET_DIR)}-N{train_sample}-best.pth'
                     print(f"Running experiment with AUG_METHOD = {AUG_METHOD} and train_sample = {train_sample}")
-                    # 执行训练和测试
+                    # Execute training and testing
                     repeat_experiment(augmentor)
         elif MODE == 'Randaugment':
             for sample in train_samples:

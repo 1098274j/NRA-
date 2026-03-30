@@ -26,14 +26,14 @@ class DataGenerator(object):
 
 def data_dict_format_transformation(data_dict, unified_len):
     """
-    将数据集从原始格式转换为目标格式。
+    Convert the dataset from its original format to the target format.
     """
     data_dict['direction'] = [sample_dict['direction'] for sample_dict in data_dict['data']]
     data_dict['time'] = [sample_dict['time'] for sample_dict in data_dict['data']]
     data_dict['label'] = data_dict['label']
     data = {'time': [], 'direction': [], 'label': []}
     for time_seq, direction_seq, label in zip(data_dict['time'], data_dict['direction'], data_dict['label']):
-        # 将处理后的数据添加到结果字典中
+        # Add the processed data to the result dictionary
         if len(time_seq) >= unified_len or len(direction_seq) >= unified_len:
             data['time'].append(time_seq[:unified_len])
             data['direction'].append(direction_seq[:unified_len])
@@ -59,7 +59,7 @@ class OnlineAugData(Dataset):
         _, aug_directions = self.generate_aug_trace(index)
         aug_x = aug_directions.astype(np.float32)
         aug_x = torch.tensor(aug_x, dtype=torch.float)
-        y = torch.tensor(self.y[index], dtype=torch.long)   # 错误定义方式：y = torch.LongTensor(self.y[index])
+        y = torch.tensor(self.y[index], dtype=torch.long)
         return aug_x, y
 
     def __len__(self):

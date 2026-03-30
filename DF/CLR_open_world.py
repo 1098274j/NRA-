@@ -22,11 +22,11 @@ val_sample_fg = 50
 test_sample_fg = 100
 extra_sample_bg = 0
 
-BGSET_DIR = r'/mnt/d/论文工作/WFGAN/datasets/background'
-# DATASET_DIR = r'/mnt/d/论文工作/WFGAN/datasets/homepage'
-# DATASET_DIR = r'/mnt/d/论文工作/WFGAN/datasets/subpages'
-DATASET_DIR = [r'/mnt/d/论文工作/WFGAN/datasets/subpages',
-               r'/mnt/d/论文工作/WFGAN/datasets/subpages cached']
+BGSET_DIR = r'/NRA_datasets/background'
+# DATASET_DIR = r'/NRA_datasets/homepage'
+# DATASET_DIR = r'/NRA_datasets/subpages'
+DATASET_DIR = [r'/NRA_datasets/subpages',
+               r'/NRA_datasets/subpages cached']
 # ==============================================================================================
 # # Single experiment settings
 # # MODE = 'single repeat'   # train: repeat train&val at DATASET_DIR for designated times
@@ -144,7 +144,7 @@ def no_aug_train_val():
 
             current_batch_size = inputs.size(0)
             total_samples += current_batch_size
-            # 收集每个批次真实标签与预测结果
+            # Collect the real labels and predicted results of each batch
             val_true_labels.extend(labels.cpu().numpy())
             val_pred_labels.extend(predicted.cpu().numpy())
 
@@ -152,7 +152,7 @@ def no_aug_train_val():
             if nb_iter == nb_val_iter:
                 break
 
-        # 计算验证集各项指标
+        # Calculate each metric of validation set
         accuracy = np.mean(np.array(val_true_labels) == np.array(val_pred_labels)) * 100
         precision = precision_score(val_true_labels, val_pred_labels, average='macro') * 100
         recall = recall_score(val_true_labels, val_pred_labels, average='macro') * 100
@@ -214,7 +214,7 @@ def aug_train_val(augmentor):
 
             current_batch_size = inputs.size(0)
             total_samples += current_batch_size
-            # 收集每个批次真实标签与预测结果
+            # Collect the real labels and predicted results of each batch
             val_true_labels.extend(labels.cpu().numpy())
             val_pred_labels.extend(predicted.cpu().numpy())
 
@@ -222,7 +222,7 @@ def aug_train_val(augmentor):
             if nb_iter == nb_val_iter:
                 break
 
-        # 计算验证集各项指标
+        # Calculate each metric of validation set
         accuracy = np.mean(np.array(val_true_labels) == np.array(val_pred_labels)) * 100
         precision = precision_score(val_true_labels, val_pred_labels, average='macro') * 100
         recall = recall_score(val_true_labels, val_pred_labels, average='macro') * 100
@@ -272,7 +272,7 @@ def test(extra_bg_sample):
         if nb_iter == nb_test_iter:
             break
 
-    # 计算测试集各项指标
+    # Calculate each metric of test set
     accuracy = np.mean(np.array(test_true_labels) == np.array(test_pred_labels)) * 100
     precision = precision_score(test_true_labels, test_pred_labels, average='macro') * 100
     recall = recall_score(test_true_labels, test_pred_labels, average='macro') * 100
@@ -292,15 +292,15 @@ def repeat_experiment(augmentor, extra_bg_samples):
     dataset_name = os.path.basename(DATASET_DIR) if type(DATASET_DIR) is str else MODE
     log_filename = f'{RESULTS_DIR}/CLR-open_world-{AUG_METHOD}-{dataset_name}-N{train_sample_fg}' \
                    f'-extra_bg{extra_bg_samples}-{timestamp}.log'
-    # 创建logger对象
+    # Create a logger object
     logger = logging.getLogger()
     logger.setLevel(logging.INFO)
     handler = logging.FileHandler(log_filename, 'a')
     handler.setLevel(logging.INFO)
-    formatter = logging.Formatter('[%(asctime)s] %(message)s', datefmt='%H:%M')  # 显示小时和分钟
+    formatter = logging.Formatter('[%(asctime)s] %(message)s', datefmt='%H:%M')
     handler.setFormatter(formatter)
     logger.addHandler(handler)
-    # 获取 augmentor 对象的所有成员属性，并过滤掉较大或不必要记录的属性（例如 outgoing_burst_dicts）
+    # Retrieve all member attributes of the augmentor object, and filter out attributes that are too large or unnecessary to record (e.g., outgoing_burst_dicts)
     from augmentor_configs import para_mappings
     if MODE in ('train', 'test', 'single repeat', 'multiple repeat'):
         if AUG_METHOD == 'no_aug':
@@ -314,7 +314,7 @@ def repeat_experiment(augmentor, extra_bg_samples):
             params = para_mappings[AUG_METHOD]
             for para in params:
                 relevant_params[para] = vars(augmentor)[para]
-            logger.info(f"{AUG_METHOD} relevant settings: {relevant_params}")  # 将修改后的参数写入日志
+            logger.info(f"{AUG_METHOD} relevant settings: {relevant_params}")  # Write the updated parameters to the log
     scores_dict = {f'extra_bg{ex_bg_num}':
                        {'Accuracy': [], 'Precision': [], 'Recall': [], 'F1-score': []} for ex_bg_num in
                    extra_bg_samples}
@@ -355,21 +355,21 @@ if __name__ == '__main__':
         if MODE == 'single repeat':
             repeat_experiment(augmentor, [extra_sample_bg])
         elif MODE == 'multiple repeat':
-            # 遍历所有参数组合
+            # Iterate over all parameter combinations
             for method in AUG_METHODS:
-                # 更新全局变量
+                # Update global variables
                 AUG_METHOD = method
                 PT_MODEL_PATH = rf'./checkpoints/pretrain-{AUG_METHOD}-N{1000}.pth'
                 for sample in train_fg_samples:
-                    # 更新全局变量
+                    # Update global variables
                     train_sample_fg = sample
-                    # 同时更新模型保存路径，确保不同组合的实验结果不会相互覆盖
+                    # Update the model save path at the same time to ensure that results from different combinations do not overwrite each other
                     dataset_name = 'custom' if type(DATASET_DIR) != str else os.path.basename(DATASET_DIR)
                     MODEL_PATH = rf'./checkpoints/CLR-open_world-{AUG_METHOD}-{dataset_name}-N{train_sample_fg}-best.pth'
                     print(f"Running experiment with AUG_METHOD = {AUG_METHOD} and train_sample = {train_sample_fg}")
-                    # 执行训练和测试
+                    # Execute training and testing
                     augmentor = Augmentor() if method != 'Randaugment' else Augmentor(NRA_N_M)
-                    # 禁用微调增强
+                    # Disable augmentation during fine-tuning
                     if FORBID_AUG:
                         AUG_METHOD = 'no_aug'
                     repeat_experiment(augmentor, extra_bg_samples)

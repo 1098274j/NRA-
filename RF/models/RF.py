@@ -80,22 +80,6 @@ cfg = {
 
 
 def getRF(num_class):
-    '''
-    模型架构总结
-    以下是 getRF(100) 生成的完整模型架构：
-    第一部分：first_layer
-        多个 Conv2d + BatchNorm2d + ReLU 的组合。
-        将输入特征初步提取，最后输出 (batch_size, 32, height, width)。
-    第二部分：features
-        通过 make_layers 动态构造，特征层包括：
-        Conv1d + BatchNorm1d + ReLU 的组合。
-        包含池化层和丢弃层以增强鲁棒性。
-        最后一层 Conv1d 输出通道数为分类数（如 100）。
-    第三部分：classifier
-        使用 AdaptiveAvgPool1d 将特征长度压缩为 1。
-        输出结果
-        经过 view 重塑为 (batch_size, num_classes)。
-    '''
     model = RF(make_layers(cfg['N'] + [num_class]), num_classes=num_class)
     return model
 

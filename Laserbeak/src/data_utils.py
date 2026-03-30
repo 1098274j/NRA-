@@ -13,7 +13,7 @@ MAX_LENGTH_DEFAULT = 12000
 
 
 def filter_non_padding_seq(time_seq, dire_seq):
-    for i in range(len(dire_seq) - 1, -1, -1):  # 逆序遍历，初始值为【序列长度-1】，最终值为0
+    for i in range(len(dire_seq) - 1, -1, -1):  # Reverse traversal, with an initial value of [sequence length -1] and a final value of 0
         if dire_seq[i] != 0:
             return time_seq[:i + 1], dire_seq[:i + 1]
     return time_seq, dire_seq
@@ -28,13 +28,16 @@ def unify_seq_len(input_seq, tgt_len=INPUT_LEN):
 
 def get_converted_mat(time_seq, dire_seq):
     time_seq, dire_seq = filter_non_padding_seq(time_seq, dire_seq)
-    # 对 time 序列进行填充或截断，并处理时间戳为0的情况
-    if time_seq[0] == 0:  # 若首值为0，则为所有元素添加1e-6(前提：末尾无0填充值)
+    # Pad or truncate the time sequence and handle the case where the timestamp is 0
+    # If the first value is 0, add 1e-6 to all elements (provided that there are no zeros at the end for padding).
+    if time_seq[0] == 0:
         time_seq += 1e-6
-    # 合并方向和时间戳序列，合并后元素值为时间戳与方向乘积
+    # Merge the direction and timestamp sequences.
+    # After merging, the element value is the product of the timestamp and the direction
     combined_seq = dire_seq * time_seq
     combined_seq = unify_seq_len(combined_seq)
-    # 基于cell元数据序列被转换为三列矩阵，作为多通道特征提取函数的输入
+    # The cell metadata sequence is transformed into a three-column matrix
+    # as the input for the multi-channel feature extraction function
     converted_mat = np.array([np.abs(combined_seq), np.ones(len(combined_seq)), np.sign(combined_seq)]).T
     return converted_mat
 
@@ -96,7 +99,7 @@ class OnlineAugData(data.Dataset):
         data_dict['label'] = data_dict['label']
         data = {'time': [], 'direction': [], 'label': []}
         for time_seq, direction_seq, label in zip(data_dict['time'], data_dict['direction'], data_dict['label']):
-            # 将处理后的数据添加到结果字典中
+            # Add the processed data to the result dictionary
             if len(time_seq) >= INPUT_LEN or len(direction_seq) >= INPUT_LEN:
                 data['time'].append(time_seq[:INPUT_LEN])
                 data['direction'].append(direction_seq[:INPUT_LEN])
@@ -198,7 +201,7 @@ def collate_and_pad(batch, return_sample_sizes=True):
 
 def data_dict_format_transformation(data_dict):
     """
-    将数据集从原始格式转换为目标格式。
+    Convert the dataset from its original format to the target format.
     """
     data_dict['direction'] = [sample_dict['direction'] for sample_dict in data_dict['data']]
     data_dict['time'] = [sample_dict['time'] for sample_dict in data_dict['data']]
@@ -206,7 +209,7 @@ def data_dict_format_transformation(data_dict):
     data = {'converted_mat': [], 'label': []}
     for time_seq, dire_seq, label in zip(data_dict['time'], data_dict['direction'], data_dict['label']):
         converted_mat = get_converted_mat(time_seq, dire_seq)
-        # 将处理后的数据添加到结果字典中
+        # Add the processed data to the result dictionary
         data['converted_mat'].append(converted_mat)
         data['label'].append(label)
     return data

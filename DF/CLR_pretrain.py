@@ -16,8 +16,8 @@ BATCH_SIZE = 256  # Batch size
 LR = 3e-4  # Learning rate
 NB_EPOCH = 100   # Number of training epoch
 
-# DATASET_DIR = r'/mnt/d/论文工作/WFGAN/datasets/pretrain'
-DATASET_DIR = r'/mnt/d/论文工作/WFGAN/datasets/background'
+# DATASET_DIR = r'/NRA_datasets/pretrain'
+DATASET_DIR = r'/NRA_datasets/background'
 TRAIN_SAMPLE = 2500
 
 # AUG_METHOD = 'NetAugment'
@@ -101,7 +101,7 @@ class DF_NetCLR(object):
 
                     self.model.train()
                     # 拼接前data为长度为2的列表，每个元素为张量，形状为torch.Size([B, L])
-                    # 拼接后的前N个样本来自所有样本的同一批增强（即来自相同视图）
+                    # The first N samples after splicing come from the same batch of augmentations of all samples
                     data = torch.cat(data, dim=0)  # n_views * (B, L) -> (n_views*B, L)
                     # data.size(0) 获取当前 data 张量的第 0 维度的大小 n_views*B
                     # data.size(1) 获取当前 data 张量的第 1 维度的大小 L
